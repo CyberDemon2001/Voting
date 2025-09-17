@@ -1,7 +1,6 @@
 const WebSocket = require('ws');
 const prisma = require('../utils/prisma');
 
-// Store clients subscribed to each poll
 const pollSubscriptions = new Map();
 
 let wss;
@@ -15,7 +14,7 @@ function initializeWebSocket(server) {
     ws.on('message', (message) => {
       try {
         const data = JSON.parse(message);
-        // Handle subscription messages from clients
+        
         if (data.type === 'subscribe' && data.pollId) {
           subscribeClientToPoll(ws, data.pollId);
         }
@@ -26,7 +25,7 @@ function initializeWebSocket(server) {
 
     ws.on('close', () => {
       console.log('Client disconnected');
-      // Clean up subscriptions when a client disconnects
+      
       pollSubscriptions.forEach((clients, pollId) => {
         if (clients.has(ws)) {
           clients.delete(ws);
@@ -53,7 +52,7 @@ async function broadcastPollUpdates(pollId) {
     return;
   }
 
-  // Fetch the latest poll data with vote counts
+  
   const poll = await prisma.poll.findUnique({
     where: { id: pollId },
     include: {
@@ -82,7 +81,6 @@ async function broadcastPollUpdates(pollId) {
     }
   };
 
-  // Broadcast the update to all clients subscribed to this poll [cite: 35]
   subscribedClients.forEach(client => {
     if (client.readyState === WebSocket.OPEN) {
       client.send(JSON.stringify(response));

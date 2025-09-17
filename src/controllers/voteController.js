@@ -5,8 +5,7 @@ exports.submitVote = async (req, res) => {
   const { userId, pollOptionId } = req.body;
 
   try {
-    // 1. Find which poll this option belongs to
-    const pollOption = await prisma.pollOption.findUnique({
+     const pollOption = await prisma.pollOption.findUnique({
       where: { id: pollOptionId },
       select: { pollId: true },
     });
@@ -16,7 +15,6 @@ exports.submitVote = async (req, res) => {
     }
     const { pollId } = pollOption;
 
-    // 2. Check if the user has already voted on this poll
     const existingVote = await prisma.vote.findFirst({
       where: {
         userId,
@@ -30,7 +28,6 @@ exports.submitVote = async (req, res) => {
       return res.status(400).json({ error: 'User has already voted on this poll.' });
     }
 
-    // 3. Create the new vote
     const newVote = await prisma.vote.create({
       data: {
         userId,
@@ -38,8 +35,7 @@ exports.submitVote = async (req, res) => {
       },
     });
 
-    // 4. Broadcast the update to all connected clients for that specific poll [cite: 35]
-    broadcastPollUpdates(pollId);
+   broadcastPollUpdates(pollId);
 
     res.status(201).json(newVote);
   } catch (error) {

@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -16,11 +13,7 @@ model User {
   name         String
   email        String @unique
   passwordHash String
-
-  // One-to-Many relationship: A User can create many Polls [cite: 28]
   createdPolls Poll[]
-
-  // Many-to-Many relationship: A User can cast many Votes [cite: 31]
   votes        Vote[]
 }
 
@@ -31,12 +24,8 @@ model Poll {
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-
-  // Relation to the User who created the poll [cite: 28]
   creatorId String
   creator   User   @relation(fields: [creatorId], references: [id])
-
-  // One-to-Many relationship: A Poll can have many PollOptions [cite: 29]
   options PollOption[]
 }
 
@@ -44,32 +33,18 @@ model Poll {
 model PollOption {
   id   String @id @default(cuid())
   text String
-
-  // Relation to the Poll it belongs to [cite: 29]
   pollId String
   poll   Poll   @relation(fields: [pollId], references: [id])
-
-  // Many-to-Many relationship: A PollOption can have many Votes [cite: 31]
   votes Vote[]
 }
 
 // Vote Model: This model acts as the explicit join table for the 
-// many-to-many relationship between User and PollOption[cite: 32].
 model Vote {
   id String @id @default(cuid()) // As per requirement [cite: 26]
-
-  // Relation to the User who voted
   userId String
   user   User   @relation(fields: [userId], references: [id])
-
-  // Relation to the PollOption voted for
   pollOptionId String
   pollOption   PollOption @relation(fields: [pollOptionId], references: [id])
-
   createdAt DateTime @default(now())
-
-  // Ensure a user can vote for only one option in a specific poll.
-  // This is an advanced constraint achieved via application logic, 
-  // but a unique constraint here prevents a user from voting for the SAME option twice.
   @@unique([userId, pollOptionId])
 }

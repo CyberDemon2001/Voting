@@ -1,6 +1,5 @@
 const prisma = require('../utils/prisma');
 
-// A real app should hash passwords. For this challenge, we'll store it as is.
 exports.createUser = async (req, res) => {
   const { name, email, password } = req.body;
   try {
@@ -8,7 +7,7 @@ exports.createUser = async (req, res) => {
       data: {
         name,
         email,
-        passwordHash: password, // In a real app: await bcrypt.hash(password, 10)
+        passwordHash: password,
       },
     });
     res.status(201).json(user);

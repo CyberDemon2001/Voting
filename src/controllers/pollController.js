@@ -1,7 +1,7 @@
 const prisma = require('../utils/prisma');
 
 exports.createPoll = async (req, res) => {
-  const { question, creatorId, options } = req.body; // options is an array of strings
+  const { question, creatorId, options } = req.body;
   try {
     const poll = await prisma.poll.create({
       data: {
